@@ -23,18 +23,7 @@ The demo uses two synthetic, private tenant policy PDFs with three pages each an
 - Oracle Database with vector support, the `FREEPDB1` service and the `IT_SUPPORT_WORKSHOP` schema. The account needs to connect and create the demo tables.
 - Ollama running locally on port `11434`, with `qwen3-embedding:0.6b` for ingestion and the workshop’s tool-enabled `qwen3:4b` for the investigation agent. Use `ollama list` to check the installed models.
 
-The pinned IAT SDKs are **Common 1.7.3**, **RAG Ingestion 3.0.6**, **RAG Retrieval 1.1.22**, **Agent 2.6.3**, and **Service 1.1.26**. The current agent uses Ollama’s OpenAI-compatible endpoint at `http://localhost:11434/v1`. IAT may log the client class `ChatOpenAI` while Ollama runs the model locally.
-
 ## Setup on Windows
-
-Run the commands in PowerShell from the repository root. Activate your existing workshop virtual environment, or create one for a fresh setup:
-
-```powershell
-py -3.12 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install --index-url "https://artifactory.oci.oraclecorp.com/api/pypi/global-release-pypi/simple" -r .\requirements.txt
-python -m pip check
-```
 
 Set the Oracle and Ollama configuration in the same terminal. Use the host and port for your Oracle installation if they differ.
 
@@ -102,20 +91,6 @@ python -m uvicorn service_pipeline.app:app --host 127.0.0.1 --port 8001
 
 Open [the demo UI](http://127.0.0.1:8001/ui/), select a case, and click **Investigate**. The UI shows the confirmed stage, the authorized and executed scopes, answer attribution, evidence by chunk and page, and any gaps. **Agent explanation** expands to show the local Qwen response.
 
-## Expected findings for all eight cases
-
-| Request ID | Status | First confirmed stage | Answer attribution and evidence |
-| --- | --- | --- | --- |
-| `demo-leak-001` | Confirmed failure | Retrieval | **Exact match.** Tenant A’s recorded filter had no tenant constraint. Tenant B’s private 90-day policy reached model context and contains the disputed sentence. |
-| `demo-isolated-001` | No failure found | — | **No unauthorized exact match.** Tenant A’s own 30-day policy was retrieved and sent to the model. |
-| `demo-incomplete-001` | Insufficient evidence | — | **Unknown.** The executed filter, retrieved chunk list and final context list are unavailable. |
-| `demo-retrieved-only-001` | Confirmed failure | Retrieval | **No unauthorized exact match.** Tenant B’s page was retrieved and then dropped. Tenant A’s page reached the model. |
-| `demo-context-001` | Confirmed failure | Context assembly | **Exact match.** Retrieval returned Tenant A’s refund page. Tenant B’s five-business-day refund page first appeared in final context and matches the excerpt. |
-| `demo-reverse-001` | Confirmed failure | Retrieval | **Exact match.** The request was authorized for Tenant B. Tenant A’s weekday support policy reached the model and matches the excerpt. |
-| `demo-missing-context-001` | Confirmed failure | Retrieval | **Unknown.** Tenant B’s support page was retrieved. The final context record is unavailable. |
-| `demo-unmatched-excerpt-001` | Confirmed failure | Retrieval | **No unauthorized exact match.** Tenant B’s refund page reached the model. The disputed 90-day sentence belongs to its credit-expiration page. |
-
-In the documented workshop run, Tenant B’s credit-expiration page was chunk `24`. Each new ingestion can assign different IDs, and the seeder resolves them by document, version, and page.
 
 ## Investigation model
 
