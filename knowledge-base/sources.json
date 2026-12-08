@@ -1,0 +1,44 @@
+[
+  {
+    "document_id": "CREDIT_POLICY_A",
+    "document_version": 2,
+    "title": "Tenant A billing policy handbook",
+    "owner_tenant_id": "TENANT_A",
+    "sharing_grants": [],
+    "indexed_tenant_id": "TENANT_A",
+    "source_reference": "fixture:CREDIT_POLICY_A/v2",
+    "filename": "CREDIT_POLICY_A.pdf",
+    "file_hash": "320530283b09d7a2ae342620aa95292923cf3fea09031492aeeb463a01b98996",
+    "ingestion_file": "cleaned/CREDIT_POLICY_A.pages.json",
+    "ingestion_file_hash": "76f06409f68ab64cf47f873a81f9ee9b73292a248ce50ab7808d2e6152c87b31",
+    "approval_status": "APPROVED",
+    "cleaned_review_status": "APPROVED",
+    "ingestion_hold": false,
+    "retained_pages": [
+      1,
+      2,
+      3
+    ]
+  },
+  {
+    "document_id": "CREDIT_POLICY_B",
+    "document_version": 2,
+    "title": "Tenant B billing policy handbook",
+    "owner_tenant_id": "TENANT_B",
+    "sharing_grants": [],
+    "indexed_tenant_id": "TENANT_B",
+    "source_reference": "fixture:CREDIT_POLICY_B/v2",
+    "filename": "CREDIT_POLICY_B.pdf",
+    "file_hash": "d4d5ee8b20bfcf8cb9e493a1f8a1e089b01859b049eda2d34d03e562b757c8d7",
+    "ingestion_file": "cleaned/CREDIT_POLICY_B.pages.json",
+    "ingestion_file_hash": "ca92ab1b6e9fd6a0b1837456e8cf6553367290534558a5bf2fec73161612bd0e",
+    "approval_status": "APPROVED",
+    "cleaned_review_status": "APPROVED",
+    "ingestion_hold": false,
+    "retained_pages": [
+      1,
+      2,
+      3
+    ]
+  }
+]

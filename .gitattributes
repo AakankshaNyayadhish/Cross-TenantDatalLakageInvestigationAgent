@@ -1,0 +1,2 @@
+knowledge-base/cleaned/*.pages.json -text
+knowledge-base/*.pdf -text

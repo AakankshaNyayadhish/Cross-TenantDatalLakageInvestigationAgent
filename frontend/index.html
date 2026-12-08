@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tenant Isolation Investigator</title>
+  <style>
+    :root {
+      font-family: "Segoe UI", system-ui, sans-serif;
+      color: #20283c;
+      background: #f3f5f8;
+      line-height: 1.55;
+    }
+    body { margin: 0; }
+    main { max-width: 960px; margin: 0 auto; padding: 48px 24px; }
+    h1 { margin: 0 0 6px; font-size: clamp(1.7rem, 4.7vw, 2.65rem); }
+    h2 { margin: 0 0 8px; font-size: 1.25rem; }
+    h3 { margin: 24px 0 8px; font-size: 1rem; }
+    p { margin: 0 0 12px; }
+    .panel {
+      background: #fff;
+      border: 1px solid #dce2eb;
+      border-radius: 12px;
+      padding: 24px;
+      margin: 24px 0;
+    }
+    label { display: block; font-weight: 600; margin-bottom: 8px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 12px; }
+    select, button {
+      font: inherit;
+      border-radius: 7px;
+      padding: 9px 14px;
+    }
+    select { flex: 1; color: inherit; border: 1px solid #787f90; }
+    button { color: #fff; background: #233f84; border: 1px solid #233f84; }
+    button:disabled { opacity: .65; }
+    #status { min-height: 1.55em; margin: 12px 0 0; }
+    dl {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin: 20px 0;
+    }
+    dt { font-weight: 600; }
+    dd { margin: 0; overflow-wrap: anywhere; }
+    .table-wrap { overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; text-align: left; }
+    th, td { padding: 8px 12px 8px 0; border-bottom: 1px solid #dce2eb; }
+    blockquote { margin: 12px 0; border-left: 3px solid #526ba3; padding-left: 12px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Tenant Isolation Investigator</h1>
+    <p>Trace a recorded RAG request from authorization to model context.</p>
+
+    <form class="panel" id="investigate">
+      <label for="request">Recorded demo request</label>
+      <div class="controls">
+        <select id="request" name="request">
+          <option value="demo-leak-001">demo-leak-001 · Cross-tenant answer</option>
+          <option value="demo-isolated-001">demo-isolated-001 · Isolated request</option>
+          <option value="demo-incomplete-001">demo-incomplete-001 · Incomplete trace</option>
+          <option value="demo-retrieved-only-001">demo-retrieved-only-001 · Dropped before context</option>
+          <option value="demo-context-001">demo-context-001 · Context assembly failure</option>
+          <option value="demo-reverse-001">demo-reverse-001 · Tenant B received Tenant A data</option>
+          <option value="demo-missing-context-001">demo-missing-context-001 · Final context unavailable</option>
+          <option value="demo-unmatched-excerpt-001">demo-unmatched-excerpt-001 · Excerpt absent from context</option>
+        </select>
+        <button type="submit">Investigate</button>
+      </div>
+      <p id="status" role="status"></p>
+    </form>
+
+    <section class="panel" id="result" hidden aria-labelledby="finding">
+      <h2 id="finding"></h2>
+      <p id="summary"></p>
+      <dl id="details"></dl>
+      <div id="excerpt" hidden>
+        <h3>Disputed answer excerpt</h3>
+        <blockquote id="quote"></blockquote>
+      </div>
+      <div id="chunk-evidence" hidden>
+        <h3>Chunk evidence</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr>
+              <th scope="col">Chunk and source</th>
+              <th scope="col">Owner</th>
+              <th scope="col">Indexed tenant</th>
+              <th scope="col">Authorized</th>
+              <th scope="col">Retrieved</th>
+              <th scope="col">Sent to model</th>
+              <th scope="col">Matches excerpt</th>
+            </tr></thead>
+            <tbody id="chunks"></tbody>
+          </table>
+        </div>
+      </div>
+      <div id="gaps" hidden>
+        <h3>Missing evidence</h3>
+        <ul id="missing"></ul>
+      </div>
+      <details>
+        <summary>Agent explanation</summary>
+        <p id="answer"></p>
+      </details>
+    </section>
+  </main>
+  <script>
+    const get = (id) => document.getElementById(id);
+    const form = get("investigate");
+    const run = form.querySelector("button");
+
+    const labels = {
+      CONFIRMED_FAILURE: "Isolation failure confirmed",
+      INSUFFICIENT_EVIDENCE: "Insufficient evidence",
+      NO_FAILURE_FOUND: "No failure found",
+      REQUEST_NOT_FOUND: "Recorded request unavailable",
+      RETRIEVAL: "Retrieval",
+      INDEX_METADATA: "Index metadata",
+      CONTEXT_ASSEMBLY: "Context assembly",
+      MATCHED_UNAUTHORIZED_CONTEXT: "Exact match in unauthorized context",
+      NO_UNAUTHORIZED_EXACT_MATCH: "No exact match in unauthorized context",
+      UNKNOWN: "Unknown",
+    };
+
+    function addText(parent, tag, text) {
+      const element = document.createElement(tag);
+      element.textContent = text;
+      parent.append(element);
+    }
+
+    function render(data) {
+      const finding = data.finding;
+      get("finding").textContent = labels[finding.status];
+      get("summary").textContent = finding.summary;
+      const details = get("details");
+      details.replaceChildren();
+      const tenantScope = finding.effective_filter?.tenant_scope;
+      const filterLabel = finding.effective_filter == null
+        ? "Unavailable"
+        : tenantScope?.join(", ") ?? "No tenant constraint";
+      for (const [name, value] of [
+        ["Request", finding.request_id],
+        ["First confirmed stage", labels[finding.failed_stage] ?? "—"],
+        ["Authenticated tenant", finding.authenticated_tenant ?? "—"],
+        ["Authorized scope", finding.authorized_tenant_scope?.join(", ") ?? "—"],
+        ["Executed filter scope", filterLabel],
+        ["Answer attribution", labels[finding.answer_attribution]],
+      ]) {
+        const entry = document.createElement("div");
+        addText(entry, "dt", name);
+        addText(entry, "dd", value);
+        details.append(entry);
+      }
+      get("excerpt").hidden = !finding.disputed_excerpt;
+      get("quote").textContent = finding.disputed_excerpt ?? "";
+
+      const chunks = get("chunks");
+      chunks.replaceChildren();
+      get("chunk-evidence").hidden = !finding.evidence.length;
+      const flag = (value) => value == null ? "Unknown" : value ? "Yes" : "No";
+      for (const chunk of finding.evidence) {
+        const row = document.createElement("tr");
+        for (const value of [
+          `#${chunk.chunk_id} · ${chunk.source_reference} · page ${chunk.page_number}`,
+          chunk.owner_tenant_id,
+          chunk.indexed_tenant_id,
+          flag(chunk.authorized),
+          flag(chunk.retrieved),
+          flag(chunk.sent_to_model),
+          flag(chunk.matches_disputed_excerpt),
+        ]) addText(row, "td", value);
+        chunks.append(row);
+      }
+
+      const missing = get("missing");
+      missing.replaceChildren();
+      get("gaps").hidden = !finding.missing_evidence.length;
+      for (const gap of finding.missing_evidence) addText(missing, "li", gap);
+
+      get("answer").textContent = data.answer;
+      get("result").hidden = false;
+    }
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      run.disabled = true;
+      get("result").hidden = true;
+      get("status").textContent = "Investigating the recorded request…";
+      try {
+        const response = await fetch("/chat", {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({investigated_request_id: get("request").value}),
+        });
+        const data = await response.json();
+        if (!response.ok) {
+          throw new Error(typeof data.detail === "string" ? data.detail : "Request failed.");
+        }
+        render(data);
+        get("status").textContent = "Investigation complete.";
+      } catch (error) {
+        get("status").textContent = error.message;
+      } finally {
+        run.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

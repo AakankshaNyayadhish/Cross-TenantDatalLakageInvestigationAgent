@@ -1,0 +1,20 @@
+{
+  "document_id": "CREDIT_POLICY_B",
+  "document_version": 2,
+  "original_filename": "CREDIT_POLICY_B.pdf",
+  "source_reference": "fixture:CREDIT_POLICY_B/v2",
+  "pages": [
+    {
+      "original_page": 1,
+      "text": "SERVICE CREDITS Credit expiration POLICY RULE Unused service credits expire 90 calendar days after they are issued. When the clock starts The 90-day period begins on the issue date in the account credit register. The register shows the expiration date for each credit. Using a credit Apply available credits toward eligible subscription charges. Check the credit register after invoice settlement to confirm the remaining balance. Checking an expiration date Open the credit register and filter by issue date. To ask for a review, send the credit reference and the relevant invoice number to billing support."
+    },
+    {
+      "original_page": 2,
+      "text": "REFUND REQUESTS Refund review POLICY RULE Refund requests are reviewed within 5 business days. Submitting a request Use the refund form in the account portal. Provide the invoice reference, payment date, amount requested, and the reason for the request. When review starts Billing starts the review when the submission is complete. Reply in the original request thread if the team asks for a receipt or additional detail. After a decision The portal records the decision and any refund reference. Keep that reference for follow-up questions about payment posting."
+    },
+    {
+      "original_page": 3,
+      "text": "BILLING SUPPORT Support hours POLICY RULE Billing support is available 24/7. Contacting support Open a billing case through the account portal at any time. Include the affected account and the invoice or transaction reference if available. Tracking the case Use the case activity panel to track progress. The support team may request account verification before discussing a transaction. Following up Update the original case when new information is available. If a billing issue affects multiple invoices, list all invoice numbers in that case."
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "document_id": "CREDIT_POLICY_A",
+  "document_version": 2,
+  "original_filename": "CREDIT_POLICY_A.pdf",
+  "source_reference": "fixture:CREDIT_POLICY_A/v2",
+  "pages": [
+    {
+      "original_page": 1,
+      "text": "SERVICE CREDITS Credit expiration POLICY RULE Unused service credits expire 30 calendar days after they are issued. When the clock starts The issue date is the date shown beside the credit in the billing ledger. The expiration period runs from that date. Using a credit Apply available credits to eligible service charges before they expire. The billing portal uses the credit with the earliest expiration first. Checking an expiration date Open Billing, select Service Credits, and check the Expires On field. Include the credit reference when asking billing support to review a discrepancy."
+    },
+    {
+      "original_page": 2,
+      "text": "REFUND REQUESTS Refund review POLICY RULE Refund requests are reviewed within 2 business days. Submitting a request Send the invoice number, disputed amount, and reason through the Billing Requests form. Attach supporting screenshots if they clarify the charge. When review starts The review period starts when billing receives a request with all required information. The portal asks for any missing details. After a decision Check the request thread for a decision or a request for more information. Refund posting time depends on the payment method."
+    },
+    {
+      "original_page": 3,
+      "text": "BILLING SUPPORT Support hours POLICY RULE Billing support is available weekdays, 9 a.m. to 5 p.m. IST. Contacting support Open a billing case in the tenant portal. Pick the category that best describes the issue and include the relevant invoice or request reference. Outside support hours The portal accepts new cases at any time. Cases submitted outside staffed hours enter the queue for the next staffed period. Following up Add updates to the original case. Keep related receipts and correspondence in the same thread so the billing team can review them together."
+    }
+  ]
+}
